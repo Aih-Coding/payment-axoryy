@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pembayaran - DANA Only</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            background: #0a0015;
+            /* warna dasar kalau gradient gagal */
+        }
+
+        /* ===== BACKGROUND GRADIENT BERUBAH ===== */
+        .bg-animated {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            background: linear-gradient(135deg, #0a0015, #0b1a33, #1a0a2e, #0d1f3c);
+            background-size: 400% 400%;
+            animation: gradientShift 12s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            25% {
+                background-position: 50% 0%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            75% {
+                background-position: 50% 100%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* ===== PARTIKEL BINTANG ===== */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.2;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        /* ===== KARTU UTAMA ===== */
+        .card {
+            position: relative;
+            z-index: 2;
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 32px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 80px rgba(100, 50, 200, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 120px rgba(100, 50, 200, 0.25);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 1px;
+            padding: 6px 18px;
+            border-radius: 40px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 span {
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        /* ===== QRIS ===== */
+        .qris-section {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 24px;
+            transition: border-color 0.3s;
+        }
+
+        .qris-section:hover {
+            border-color: rgba(167, 139, 250, 0.3);
+        }
+
+        .qris-section .label {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .qris-section .qris-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            margin: 4px 0 14px 0;
+        }
+
+        .qris-section .qris-title small {
+            font-weight: 400;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .qris-placeholder {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 12px auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border: 2px dashed rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .qris-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .qris-placeholder .placeholder-text {
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* ===== INFO DANA ===== */
+        .dana-info {
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.12), rgba(234, 88, 12, 0.06));
+            border-radius: 16px;
+            padding: 18px 20px;
+            border-left: 4px solid #fb923c;
+            margin-bottom: 20px;
+        }
+
+        .dana-info .tag {
+            display: inline-block;
+            background: #fb923c;
+            color: #0a0015;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 2px 14px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .dana-info .number {
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .dana-info .number span {
+            color: #fb923c;
+        }
+
+        .dana-info .name {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        /* ===== NOTICE / PERINGATAN ===== */
+        .notice {
+            background: rgba(239, 68, 68, 0.10);
+            border-radius: 14px;
+            padding: 16px 18px;
+            border: 1px solid rgba(239, 68, 68, 0.20);
+            margin-bottom: 20px;
+        }
+
+        .notice .icon {
+            font-size: 18px;
+            margin-right: 8px;
+        }
+
+        .notice .title {
+            color: #fca5a5;
+            font-weight: 700;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .notice ul {
+            list-style: none;
+            margin-top: 8px;
+            padding-left: 0;
+        }
+
+        .notice ul li {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            padding: 3px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.5;
+        }
+
+        .notice ul li::before {
+            content: "▸";
+            color: #f87171;
+            font-weight: 700;
+        }
+
+        .notice .highlight {
+            color: #fca5a5;
+            font-weight: 700;
+        }
+
+        /* ===== TOMBOL ===== */
+        .btn-confirm {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(124, 58, 237, 0.30);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-confirm:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 40px rgba(124, 58, 237, 0.45);
+        }
+
+        .btn-confirm:active {
+            transform: scale(0.98);
+        }
+
+        .btn-confirm .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(0);
+            animation: rippleAnim 0.7s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px 18px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .qris-placeholder {
+                width: 140px;
+                height: 140px;
+            }
+            .dana-info .number {
+                font-size: 20px;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0015;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND ANIMASI -->
+    <div class="bg-animated"></div>
+
+    <!-- BINTANG -->
+    <div class="stars" id="stars"></div>
+
+    <!-- KARTU UTAMA -->
+    <div class="card">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="badge">⚡ Pembayaran</div>
+            <h1>Bayar Via <span>DANA</span></h1>
+            <p>Scan QRIS atau transfer manual</p>
+        </div>
+
+        <!-- QRIS -->
+        <div class="qris-section">
+            <div class="label">Scan Me</div>
+            <div class="qris-title">
+                QRIS ALL PAY
+                <small>• Semua Bank & E-Wallet</small>
+            </div>
+
+            <!-- TEMPAT QRIS: ganti src dengan link gambar QRIS asli kamu -->
+            <div class="qris-placeholder" id="qrisContainer">
+                <img
+                src="https://u.pone.rs/rngqzblu.jpg"
+                alt="QRIS ALL PAY"
+                id="qrisImage"
+                onerror="this.style.display='none'; document.getElementById('qrisFallback').style.display='flex';"
+                />
+                <div class="placeholder-text" id="qrisFallback" style="display:none;">
+                    ⬇️<br />QRIS tidak muat<br /><span style="font-size:11px;">salin nomor DANA di bawah</span>
+                </div>
+            </div>
+
+            <div style="color:rgba(255,255,255,0.25); font-size:11px; margin-top:4px;">
+                atau transfer manual ke nomor di bawah
+            </div>
+        </div>
+
+        <!-- INFO DANA -->
+        <div class="dana-info">
+            <div class="tag">💜 DANA ONLY</div>
+            <div class="number">
+                📱 <span>0896-2990-3612</span>
+            </div>
+            <div class="name">A/N: D*** A********</div>
+        </div>
+
+        <!-- NOTICE PENTING -->
+        <div class="notice">
+            <div class="title">
+                <span class="icon">⚠️</span> WAJIB SCREENSHOT BUKTI!
+            </div>
+            <ul>
+                <li>
+                    <strong class="highlight">Screenshot</strong> bukti transfer setelah bayar
+                </li>
+                <li>
+                    Tanpa bukti transfer, pesanan <strong class="highlight">TIDAK AKAN DIPROSES</strong>
+                </li>
+                <li>
+                    Pastikan nominal <strong class="highlight">SESUAI</strong> dengan tagihan
+                </li>
+                <li>
+                    Kirim bukti ke admin untuk <strong class="highlight">konfirmasi</strong>
+                </li>
+                <li>
+                    Hanya transfer ke <strong class="highlight">DANA</strong> di atas
+                </li>
+            </ul>
+        </div>
+
+        <!-- TOMBOL KONFIRMASI -->
+        <button class="btn-confirm" id="btnConfirm">
+            ✅ Saya Sudah Transfer & Punya Bukti
+        </button>
+
+        <div style="text-align:center; margin-top:14px; color:rgba(255,255,255,0.15); font-size:11px;">
+            ⏳ Konfirmasi 1x24 jam • Pastikan data benar
+        </div>
+
+    </div>
+
+    <script>
+        // ===== BINTANG =====
+        (function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 5 + 's';
+                star.style.animationDuration = (2 + Math.random() * 3) + 's';
+                star.style.width = star.style.height = (1 + Math.random() * 3) + 'px';
+                container.appendChild(star);
+            }
+        })();
+
+        // ===== RIPPLE EFFECT TOMBOL =====
+        document.getElementById('btnConfirm').addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            this.appendChild(ripple);
+
+            // Hapus ripple setelah animasi
+            setTimeout(() => ripple.remove(), 700);
+
+            // Alert konfirmasi
+            const confirmMsg =
+                '📸 Jangan lupa screenshot bukti transfer kamu!\n\n' +
+                'Kirim bukti ke admin untuk konfirmasi.\n' +
+                'Tanpa bukti, pesanan tidak akan diproses.\n\n' +
+                'Nomor DANA: 0896-2990-3612\n' +
+                'A/N: D*** A********';
+
+            setTimeout(() => {
+                alert(confirmMsg);
+            }, 200);
+        });
+
+        // ===== FALLBACK QRIS (kalau gambar gagal load) =====
+        const qrisImg = document.getElementById('qrisImage');
+        qrisImg.addEventListener('error', function() {
+            this.style.display = 'none';
+            document.getElementById('qrisFallback').style.display = 'flex';
+        });
+    </script>
+
+</body>
+</html>
